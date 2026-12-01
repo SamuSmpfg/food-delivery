@@ -5,14 +5,12 @@ import { MaterialIcons } from '@expo/vector-icons'
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useUser } from '@clerk/clerk-expo';
-import { useAccountAddress } from '../../../hooks/useAccountAddress';
 
 
 const PersonalInfo = () => {
 
     const router = useRouter();
     const { user } = useUser();
-    const { address, loading } = useAccountAddress();
 
     const firstName = user?.firstName ?? '';
     const email = user?.primaryEmailAddress?.emailAddress ?? '';

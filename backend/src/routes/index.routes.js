@@ -21,4 +21,4 @@ router.use('/notifications', notifications);
 router.use('/payment-methods', paymentMethods);
 router.use('/user', user);
 
-export default router;
+export default router;  

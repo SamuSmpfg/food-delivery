@@ -39,8 +39,7 @@ const { items, total, placeOrder } = useCart()
 const digitsOnly = number.replace(/\D/g, '')
 const last4 = digitsOnly.slice(-4)
 const isDuplicate = digitsOnly.length >= 4 && !!findCard(cardBrand, last4)
-const canSubmit =
-  holder.trim().length > 0 && digitsOnly.length > 0 && !loading && total > 0 && !isDuplicate
+const canSubmit = holder.trim().length > 0 && digitsOnly.length > 0 && !loading && total > 0 && !isDuplicate
 
 const handlePay = async () => {
   setLoading(true)

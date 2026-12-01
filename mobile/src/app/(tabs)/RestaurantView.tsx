@@ -18,7 +18,7 @@ function chunk<T>(items: T[], size: number): T[][] {
   return rows
 }
 
-const formatPrice = (value: number) => `R$ ${value.toFixed(2)}`
+const formatPrice = (value: number) => `$ ${value.toFixed(2)}`
 
 const getId = (value: any): string =>
   String(value && typeof value === 'object' && value._id ? value._id : value)

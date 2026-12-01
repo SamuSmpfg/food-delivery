@@ -74,7 +74,7 @@ async function api<T>(
   body?: Record<string, unknown>
 ): Promise<T> {
   if (!API_URL) {
-    throw new Error('EXPO_PUBLIC_API_URL não está definida no .env do app')
+    throw new Error("EXPO_PUBLIC_API_URL is not defined in the apps .env file")
   }
 
   const res = await fetch(`${API_URL}${path}`, {

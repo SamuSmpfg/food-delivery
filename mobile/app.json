@@ -46,7 +46,13 @@
       "expo-asset",
       "expo-image",
       "expo-status-bar",
-      ["expo-notifications", { "color": "#FF7622" }]
+      [
+        "expo-notifications",
+        {
+          "color": "#FF7622"
+        }
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

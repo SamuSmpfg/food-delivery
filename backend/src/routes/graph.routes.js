@@ -105,7 +105,7 @@ router.get('/', requireUser, async (req, res) => {
     res.json({ period, date: rangeStart.toISOString(), totalRevenue, points })
   } catch (error) {
     console.error(error)
-    res.status(500).json({ message: 'Erro ao buscar gráfico' })
+    res.status(500).json({ message: 'Error retrieving chart' })
   }
 })
 

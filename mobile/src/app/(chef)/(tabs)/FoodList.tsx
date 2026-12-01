@@ -36,11 +36,11 @@ function FoodList() {
       const res = await fetch(`${API_URL}/api/dishes/mine`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      if (!res.ok) throw new Error(`Erro ${res.status}`)
+      if (!res.ok) throw new Error(`Error ${res.status}`)
       const data = await res.json()
       setDishes(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      Alert.alert('Erro', e.message ?? 'Não foi possível carregar os pratos.')
+      Alert.alert('Error', e.message ?? 'Could not load dishes. Please try again.')
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -71,11 +71,11 @@ function FoodList() {
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        throw new Error(err.message || `Erro ${res.status}`)
+        throw new Error(err.message || `Error ${res.status}`)
       }
       setDishes((prev) => prev.filter((d) => d._id !== id))
     } catch (e: any) {
-      Alert.alert('Erro ao excluir', e.message ?? 'Tente novamente.')
+      Alert.alert('Error deleting', e.message ?? 'Please try again.')
     }
   }
 

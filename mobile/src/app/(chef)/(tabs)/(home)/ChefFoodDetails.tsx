@@ -202,7 +202,7 @@ const ChefFoodDetails = (props: Props) => {
         syncedRef.current = f
         loadedRef.current = true
       } catch (e) {
-        if (active) Alert.alert('Erro', 'Não foi possível carregar o prato.')
+        if (active) Alert.alert('Error', 'Could not load the dish.')
       } finally {
         if (active) setLoading(false)
       }
@@ -233,7 +233,7 @@ const ChefFoodDetails = (props: Props) => {
     }
 
     const updated: DishDto | null = await res.json().catch(() => null)
-    if (!updated?._id) throw new Error('Resposta inválida do servidor')
+    if (!updated?._id) throw new Error('Invalid response from the server')
 
     const merged: DishDto = { ...updated, restaurantId: dishRef.current.restaurantId }
     setDish(merged)
@@ -250,7 +250,7 @@ const ChefFoodDetails = (props: Props) => {
   useEffect(() => {
     const unsubscribe = navigation.addListener('beforeRemove', () => {
       const current = isEditingRef.current ? draftRef.current : foodRef.current
-      syncChanges(current).catch((e) => console.warn('Falha ao salvar prato:', e))
+      syncChanges(current).catch((e) => console.warn('Error saving dish:', e))
     })
     return unsubscribe
   }, [navigation, dishId])
@@ -273,8 +273,8 @@ const ChefFoodDetails = (props: Props) => {
       setIsEditing(false)
     } catch (e) {
       Alert.alert(
-        'Erro ao salvar',
-        e instanceof Error ? e.message : 'Não foi possível salvar as alterações. Tente novamente.'
+        'Error saving',
+        e instanceof Error ? e.message : 'Unable to save changes. Please try again.'
       )
     } finally {
       setSaving(false)

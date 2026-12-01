@@ -103,7 +103,7 @@ const TrackingOrder = () => {
       const res = await fetch(`${API_URL}/api/orders`, {
         headers: { Authorization: `Bearer ${token}` }
       })
-      if (!res.ok) throw new Error(`Erro ${res.status}`)
+      if (!res.ok) throw new Error(`Error ${res.status}`)
       const data: ApiOrder[] = await res.json()
       setOrders(data)
     } catch (error) {

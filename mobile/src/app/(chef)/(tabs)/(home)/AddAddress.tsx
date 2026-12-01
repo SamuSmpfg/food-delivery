@@ -94,8 +94,8 @@ const AddAddress = () => {
       }
       if (permission.status !== 'granted') {
         Alert.alert(
-          'Localização desativada',
-          'Permita o acesso à localização para preencher o endereço automaticamente.'
+          'Location disabled',
+          'Allow location access to automatically fill in the address.'
         )
         return
       }

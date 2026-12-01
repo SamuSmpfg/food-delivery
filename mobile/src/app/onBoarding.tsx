@@ -1,4 +1,4 @@
-import { View, Text, FlatList, TouchableOpacity, Dimensions, Image } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, Dimensions, Image, Animated } from 'react-native'
 import React, { useState, useRef } from 'react'
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native";
@@ -27,18 +27,55 @@ const slides = [
   },
 ];
 
+const INACTIVE = "#FFE1CE";
+const ACTIVE = "#FF7622";
+
+type DotProps = {
+  index: number;
+  scrollX: Animated.Value;
+};
+
+const Dot = ({ index, scrollX }: DotProps) => {
+  const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
+
+  const dotWidth = scrollX.interpolate({
+    inputRange,
+    outputRange: [8, 20, 8],
+    extrapolate: "clamp",
+  });
+
+  const backgroundColor = scrollX.interpolate({
+    inputRange,
+    outputRange: [INACTIVE, ACTIVE, INACTIVE],
+    extrapolate: "clamp",
+  });
+
+  return (
+    <Animated.View
+      style={[styles.dot, { width: dotWidth, backgroundColor }]}
+    />
+  );
+};
+
 const onBoarding = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
+  const scrollX = useRef(new Animated.Value(0)).current;
 
   const router = useRouter();
 
   const isLastSlide = activeIndex === slides.length - 1;
 
-  const handleScroll = (event: any) => {
-    const index = Math.round(event.nativeEvent.contentOffset.x / width);
-    setActiveIndex(index);
-  };
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+    {
+      useNativeDriver: false,
+      listener: (event: any) => {
+        const index = Math.round(event.nativeEvent.contentOffset.x / width);
+        setActiveIndex(index);
+      },
+    }
+  );
 
   const handleNext = () => {
     if (isLastSlide) {
@@ -48,8 +85,8 @@ const onBoarding = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF"  }}>
-      <FlatList
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+      <Animated.FlatList
         ref={flatListRef}
         data={slides}
         horizontal
@@ -69,10 +106,7 @@ const onBoarding = () => {
 
       <View style={styles.dotsContainer}>
         {slides.map((_, index) => (
-          <View
-            key={index}
-            style={[styles.dot, activeIndex === index && styles.activeDot]}
-          />
+          <Dot key={index} index={index} scrollX={scrollX} />
         ))}
       </View>
 
@@ -115,18 +149,13 @@ const styles = StyleSheet.create({
     },
     dotsContainer: {
         flexDirection: "row",
-        justifyContent: "center"
+        justifyContent: "center",
+        alignItems: "center"
     },
     dot: {
-        width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: "#FFE1CE",
         marginHorizontal: 4
-    },
-    activeDot: {
-        backgroundColor: "#FF7622",
-        width: 20
     },
     buttonContainer: {
         alignItems: "center",

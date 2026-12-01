@@ -19,7 +19,7 @@ router.get('/', asyncHandler(async (req, res) => {
     if (classification) filter.classification = classification;
     if (deliveryMode) filter.deliveryMode = deliveryMode;
     const dishes = await Dish.find(filter).sort({ rating: -1, orderCount: -1 }).limit(100);
-    res.json(dishes);
+    res.json(dishes);   
 }));
 
 router.get('/mine', requireUser, requireRole('chef'), asyncHandler(async (req, res) => {

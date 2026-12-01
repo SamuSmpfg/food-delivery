@@ -23,7 +23,7 @@ router.post('/', asyncHandler(async (req, res) => {
             await clerk.invitations.createInvitation({
                 emailAddress: email,
                 redirectUrl: process.env.CHEF_INVITE_REDIRECT_URL,
-                publicMetadata: { role: 'chef' },
+                publicMetadata: { role: 'chef' },   
                 ignoreExisting: true
             });
         }

@@ -60,16 +60,16 @@ router.get('/conversations', asyncHandler(async (req, res) => {
         },
         { $sort: { lastMessageAt: -1, '_id.orderId': -1, '_id.otherUserId': -1 } },
         {
-            $lookup: {
+            $lookup: { // pesquisa, consulta ou procura 
                 from: usersCollection,
                 localField: '_id.otherUserId',
                 foreignField: '_id',
                 as: 'user'
             }
         },
-        { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+        { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },  // desmonta o array em vários documentos 
         {
-            $project: {
+            $project: { // molda os documentos que passam pelo fluxo
                 _id: 0,
                 orderId: '$_id.orderId',
                 user: {
