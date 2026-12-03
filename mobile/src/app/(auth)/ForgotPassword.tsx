@@ -125,7 +125,7 @@ const ForgotPassword = () => {
       setError(getErrorMessage(err, 'Error sending the code'));
     } finally {
       setLoading(false);
-    }
+    } 
   };
 
   const onResetPress = async () => {
