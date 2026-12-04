@@ -1,9 +1,9 @@
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Image,
 } from 'react-native'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useAuth } from '@clerk/clerk-expo'
 import { Feather, FontAwesome, MaterialIcons } from '@expo/vector-icons'
 
@@ -16,10 +16,13 @@ type Review = {
   title: string
   description?: string
   createdAt: string
-  userId?: { _id: string; name?: string } | null
+  userId?: { _id: string; name?: string; imageUrl?: string } | null
 }
 
 type ReviewType = 'restaurant' | 'dish' | 'mine'
+
+// initial = mostra o carregando | refresh = puxou a tela | silent = atualiza sem piscar
+type LoadMode = 'initial' | 'refresh' | 'silent'
 
 type SearchParams = {
   id?: string | string[]
@@ -70,7 +73,7 @@ const Reviews = () => {
   const [error, setError] = useState<string | null>(null)
 
   const loadReviews = useCallback(
-    async (isRefresh = false) => {
+    async (mode: LoadMode = 'initial') => {
       if (!API_URL) {
         setError('EXPO_PUBLIC_API_URL is not set.')
         setLoading(false)
@@ -86,12 +89,11 @@ const Reviews = () => {
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
-      if (isRefresh) {
-        setRefreshing(true)
-      } else {
+      if (mode === 'refresh') setRefreshing(true)
+      if (mode === 'initial') {
         setLoading(true)
+        setError(null)
       }
-      setError(null)
 
       try {
         const url =
@@ -109,7 +111,10 @@ const Reviews = () => {
         if (!response.ok) throw new Error('Request failed')
         const data: Review[] = await response.json()
         setReviews(data)
+        setError(null)
       } catch (err) {
+        // Se falhar em segundo plano, mantém o que já está na tela
+        if (mode === 'silent') return
         const timedOut = err instanceof Error && err.name === 'AbortError'
         setError(timedOut ? 'The request timed out. Please try again.' : 'Unable to load reviews.')
       } finally {
@@ -121,9 +126,16 @@ const Reviews = () => {
     [id, type]
   )
 
-  useEffect(() => {
-    loadReviews()
-  }, [loadReviews])
+  // Busca de novo sempre que a tela volta a aparecer (pega a foto nova)
+  const lastLoaderRef = useRef<typeof loadReviews | null>(null)
+
+  useFocusEffect(
+    useCallback(() => {
+      const alreadyLoaded = lastLoaderRef.current === loadReviews
+      lastLoaderRef.current = loadReviews
+      loadReviews(alreadyLoaded ? 'silent' : 'initial')
+    }, [loadReviews])
+  )
 
   const renderContent = () => {
     if (loading) {
@@ -151,12 +163,17 @@ const Reviews = () => {
 
     return reviews.map((item) => {
       const authorName = item.userId?.name ?? 'Anonymous'
+      const photo = item.userId?.imageUrl
 
       return (
         <View key={item._id} style={styles.reviewRow}>
-          <View style={styles.profileImg}>
-            <Text style={styles.profileInitial}>{authorName.charAt(0).toUpperCase()}</Text>
-          </View>
+          {photo ? (
+            <Image source={{ uri: photo }} style={styles.profileImg} />
+          ) : (
+            <View style={styles.profileImg}>
+              <Text style={styles.profileInitial}>{authorName.charAt(0).toUpperCase()}</Text>
+            </View>
+          )}
           <View style={styles.reviewBox}>
             <View style={styles.reviewHeader}>
               <Text style={styles.date}>{formatDate(item.createdAt)}</Text>
@@ -182,7 +199,7 @@ const Reviews = () => {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => loadReviews(true)}
+            onRefresh={() => loadReviews('refresh')}
             tintColor="#FB6D3A"
           />
         }

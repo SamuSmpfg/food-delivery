@@ -13,8 +13,11 @@ export type OrderItem = {
 
 export type Order = {
   _id: string
+  restaurantId: string
   restaurantName: string
   total: number
+  deliveryFee: number
+  estimatedMinutes: number
   itemsCount: number
   status: OrderStatus
   createdAt: string

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
+import { clerkClient } from '@clerk/express';
 import Review from '../models/reviewsModel.js';
 import Order from '../models/orderModel.js';
 import Dish from '../models/dishesModel.js';
@@ -20,26 +21,60 @@ const refreshStats = async (Model, id, field) => {
     });
 };
 
+// Busca no Clerk a foto ATUAL de cada pessoa que fez uma review
+const withPhotos = async (reviews) => {
+    const clerkIds = [...new Set(reviews.map((r) => r.userId?.clerkId).filter(Boolean))];
+    const photos = new Map();
+
+    try {
+        // O Clerk aceita no máximo 100 usuários por pedido
+        for (let i = 0; i < clerkIds.length; i += 100) {
+            const result = await clerkClient.users.getUserList({
+                userId: clerkIds.slice(i, i + 100),
+                limit: 100
+            });
+            const users = Array.isArray(result) ? result : result.data;
+            users.forEach((u) => photos.set(u.id, u.hasImage ? u.imageUrl : ''));
+        }
+    } catch (err) {
+        console.error('Could not load photos from Clerk:', err);
+    }
+
+    return reviews.map((review) => {
+        const user = review.userId;
+        if (!user) return review;
+
+        return {
+            ...review,
+            userId: {
+                _id: user._id,
+                name: user.name,
+                // Se o Clerk falhar, usa a foto salva no Mongo
+                imageUrl: photos.get(user.clerkId) ?? user.image ?? ''
+            }
+        };
+    });
+};
+
+const findReviews = async (filter) => {
+    const reviews = await Review.find(filter)
+        .populate('userId', 'name image clerkId')
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(0)
+        .lean();
+    return withPhotos(reviews);
+};
+
 const listReviews = (field) =>
     asyncHandler(async (req, res) => {
-        const reviews = await Review.find({ [field]: req.params.id })
-            .populate('userId', 'name')
-            .sort({ createdAt: -1, _id: -1 })
-            .limit(0)
-            .lean();
-        res.json(reviews);
+        res.json(await findReviews({ [field]: req.params.id }));
     });
 
 router.get('/mine', requireUser, asyncHandler(async (req, res) => {
     const restaurants = await Restaurant.find({ ownerId: req.user._id }).select('_id').lean();
     if (restaurants.length === 0) return res.json([]);
 
-    const reviews = await Review.find({ restaurantId: { $in: restaurants.map((r) => r._id) } })
-        .populate('userId', 'name')
-        .sort({ createdAt: -1, _id: -1 })
-        .limit(0)
-        .lean();
-    res.json(reviews);
+    res.json(await findReviews({ restaurantId: { $in: restaurants.map((r) => r._id) } }));
 }));
 
 router.get('/mine/summary', requireUser, asyncHandler(async (req, res) => {

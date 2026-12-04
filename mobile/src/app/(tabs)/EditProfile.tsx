@@ -156,13 +156,16 @@ const EditProfile = () => {
 
             <TouchableOpacity
                 style={[styles.saveTouchableOpacity, saving && { opacity: 0.7 }]}
-                onPress={handleSave}
+                onPress={() => {
+                    confirmSave()
+                    handleSave()
+                }}
                 disabled={saving}
             >
                 {saving ? (
                     <ActivityIndicator color="#FFFFFF" style={{ padding: 24 }} />
                 ) : (
-                    <Text style={styles.saveTouchableOpacityText} onPress={confirmSave}>SAVE</Text>
+                    <Text style={styles.saveTouchableOpacityText} >SAVE</Text>
                 )}
             </TouchableOpacity>
 
