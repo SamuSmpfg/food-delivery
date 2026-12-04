@@ -90,6 +90,27 @@ const HomeScreen = () => {
     return names
   }, [dishesData])
 
+  // Guarda a foto de cada categoria: a primeira imagem da primeira comida dela
+  const categoryImages = useMemo(() => {
+    const images: Record<string, string> = {}
+    const allKey = normalize(ALL_CATEGORY)
+
+    dishes.forEach((dish) => {
+      const photo = getImages(dish)[0]
+      if (!photo) return
+
+      // O chip "All" usa a foto da primeira comida da lista
+      if (!images[allKey]) images[allKey] = photo
+
+      toList(dish.category).forEach((name) => {
+        const key = normalize(name)
+        if (key && !images[key]) images[key] = photo
+      })
+    })
+
+    return images
+  }, [dishesData])
+
   const activeCategory = categories.includes(selectedCategory) ? selectedCategory : ALL_CATEGORY
 
   const visibleRestaurants = useMemo(() => {
@@ -203,6 +224,7 @@ const HomeScreen = () => {
           contentContainerStyle={styles.categoriesList}
           renderItem={({ item }) => {
             const isSelected = item === activeCategory
+            const photo = categoryImages[normalize(item)]
 
             return (
               <TouchableOpacity
@@ -213,7 +235,15 @@ const HomeScreen = () => {
                   isSelected ? styles.categoryChipSelected : styles.categoryChipDefault
                 ]}
               >
-                <View style={styles.categoryImage} />
+                {photo ? (
+                  <Image
+                    source={{ uri: photo }}
+                    style={styles.categoryImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={styles.categoryImage} />
+                )}
                 <Text style={styles.categoryText}>{item}</Text>
               </TouchableOpacity>
             )
