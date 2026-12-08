@@ -3,7 +3,7 @@ import * as Location from 'expo-location'
 import { loadAddresses, saveAddress } from './addressStore'
 import { setSelectedAddressId, useSelectedAddressId } from './selectedAddressStore'
 
-const SAME_PLACE_METERS = 150
+const SAME_PLACE_METERS = 10
 
 const toRadians = (value: number) => (value * Math.PI) / 180
 
@@ -68,7 +68,9 @@ export const useAutoSelectAddress = (enabled: boolean) => {
         const updated = await loadAddresses()
         const created = updated[updated.length - 1]
         if (created) setSelectedAddressId(created.id)
-      } catch {}
+      } catch {
+        console.error('Error occurred while auto-selecting address')
+      }
     }
 
     run()

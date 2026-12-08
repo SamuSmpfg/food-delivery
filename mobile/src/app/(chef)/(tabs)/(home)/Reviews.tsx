@@ -150,7 +150,6 @@ const Reviews = () => {
     }
 
     return reviews.map((item) => {
-      const authorName = item.userId?.name ?? 'Anonymous'
 
       return (
         <View key={item._id} style={styles.reviewRow}>

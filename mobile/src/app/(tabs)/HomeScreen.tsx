@@ -11,7 +11,6 @@ import { useRouter } from 'expo-router';
 import { useCart } from '../../context/CartContext'
 import { useUser } from '@clerk/clerk-expo';
 import { useAccountAddress } from '../../../hooks/useAccountAddress';
-import useBackHandler from '../../../hooks/useBackHandler'
 import { useRestaurants } from '../../../hooks/useRestaurants'
 import { useDishes } from '../../../hooks/useDishes'
 import { useAddresses } from '../../lib/addressStore'
@@ -59,8 +58,6 @@ const HomeScreen = () => {
     ? `${selectedAddress.address}${selectedAddress.apartment ? ` - Apt ${selectedAddress.apartment}` : ''}`
     : null;
 
-  useBackHandler(() => BackHandler.exitApp())
-
   const firstName = user?.firstName ?? '';
 
   const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY);
@@ -89,8 +86,7 @@ const HomeScreen = () => {
 
     return names
   }, [dishesData])
-
-  // Guarda a foto de cada categoria: a primeira imagem da primeira comida dela
+  
   const categoryImages = useMemo(() => {
     const images: Record<string, string> = {}
     const allKey = normalize(ALL_CATEGORY)
@@ -99,9 +95,7 @@ const HomeScreen = () => {
       const photo = getImages(dish)[0]
       if (!photo) return
 
-      // O chip "All" usa a foto da primeira comida da lista
       if (!images[allKey]) images[allKey] = photo
-
       toList(dish.category).forEach((name) => {
         const key = normalize(name)
         if (key && !images[key]) images[key] = photo

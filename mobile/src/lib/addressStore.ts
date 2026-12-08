@@ -22,11 +22,11 @@ let cache: Address[] = [];
 let loaded = false;
 const listeners = new Set<(items: Address[]) => void>();
 
-const emit = () => {
+const emit = () => { // avisa as telas que a lista mudou
   listeners.forEach((listener) => listener(cache));
 };
 
-const persist = async () => {
+const persist = async () => { // Salva no armazenamento local
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
 };
 

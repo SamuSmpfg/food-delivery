@@ -7,7 +7,6 @@ import { useAuth } from '@clerk/clerk-expo'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5'
 import useLocation from '../../../hooks/useLocation'
-import useBackHandler from '../../../hooks/useBackHandler'
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL
 
@@ -133,10 +132,6 @@ const TrackingOrder = () => {
     }
     router.replace('/(tabs)/HomeScreen')
   }
-
-  useBackHandler(() => {
-  if (from === 'orders') handleBack()
-})
 
   const settle = (to: number) => {
     currentY.current = to

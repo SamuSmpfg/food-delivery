@@ -103,6 +103,16 @@ const toFood = (d: DishDto): Food => ({
   })),
 })
 
+const getChanges = (base: Food, current: Food): Partial<Food> => {
+  const changes: Partial<Food> = {}
+  ;(Object.keys(current) as (keyof Food)[]).forEach((key) => {
+    if (JSON.stringify(base[key]) !== JSON.stringify(current[key])) {
+      ;(changes as any)[key] = current[key]
+    }
+  })
+  return changes
+}
+
 const toPayload = (changes: Partial<Food>, dish: DishDto) => {
   const payload: any = {}
   if (changes.name !== undefined) payload.name = changes.name
@@ -121,16 +131,6 @@ const toPayload = (changes: Partial<Food>, dish: DishDto) => {
     }))
   }
   return payload
-}
-
-const getChanges = (base: Food, current: Food): Partial<Food> => {
-  const changes: Partial<Food> = {}
-  ;(Object.keys(current) as (keyof Food)[]).forEach((key) => {
-    if (JSON.stringify(base[key]) !== JSON.stringify(current[key])) {
-      ;(changes as any)[key] = current[key]
-    }
-  })
-  return changes
 }
 
 const cycle = (list: string[], value: string) => list[(list.indexOf(value) + 1) % list.length]

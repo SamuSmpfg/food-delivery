@@ -35,7 +35,7 @@ export function useDishesState() {
         return r.ok ? body : []
       })
       .then((data) => { if (active) setDishes(Array.isArray(data) ? data : []) })
-      .catch((e) => {
+      .catch(() => {
         if (active) setDishes([])
       })
       .finally(() => { if (active) setLoading(false) })

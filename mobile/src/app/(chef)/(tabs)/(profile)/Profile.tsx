@@ -10,7 +10,7 @@ type ProfileData = {
   ordersCount: number
 }
 
-const formatBalance = (value: number) => `R$ ${Number(value || 0).toFixed(2).replace('.', ',')}`
+const formatBalance = (value: number) => `$ ${Number(value || 0).toFixed(2).replace('.', ',')}`
 
 const formatOrders = (count: number) => {
   if (count < 1000) return String(count)

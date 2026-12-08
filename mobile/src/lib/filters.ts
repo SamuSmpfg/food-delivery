@@ -46,7 +46,7 @@ const matchesRestaurantCriteria = (restaurant: Restaurant, filters: RestaurantFi
   }
 
   return true
-}
+} 
 
 export const matchesRestaurantFilters = (
   restaurant: Restaurant,

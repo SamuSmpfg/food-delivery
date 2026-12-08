@@ -33,7 +33,7 @@ export async function uploadImage(uri: string): Promise<string> {
   const data = await res.json().catch(() => null)
 
   if (!res.ok || !data?.secure_url) {
-    throw new Error(data?.error?.message ?? 'Falha ao enviar a imagem.')
+    throw new Error(data?.error?.message ?? 'Failed to upload the image.')
   }
 
   return data.secure_url
